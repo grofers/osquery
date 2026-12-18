@@ -6,6 +6,8 @@ type HistogramAggregation struct {
 	interval    float64
 	offset      *float64
 	minDocCount *int
+	hardMin     *float64
+	hardMax     *float64
 	aggs        []Aggregation
 }
 
@@ -35,6 +37,25 @@ func (agg *HistogramAggregation) MinDocCount(min int) *HistogramAggregation {
 	return agg
 }
 
+// HardBounds limits the buckets produced to the range [min, max].
+func (agg *HistogramAggregation) HardBounds(min, max float64) *HistogramAggregation {
+	agg.hardMin = &min
+	agg.hardMax = &max
+	return agg
+}
+
+// HardBoundsMin sets only the lower hard bound.
+func (agg *HistogramAggregation) HardBoundsMin(min float64) *HistogramAggregation {
+	agg.hardMin = &min
+	return agg
+}
+
+// HardBoundsMax sets only the upper hard bound.
+func (agg *HistogramAggregation) HardBoundsMax(max float64) *HistogramAggregation {
+	agg.hardMax = &max
+	return agg
+}
+
 // Aggs sets sub-aggregations for the histogram buckets.
 func (agg *HistogramAggregation) Aggs(aggs ...Aggregation) *HistogramAggregation {
 	agg.aggs = aggs
@@ -53,6 +74,17 @@ func (agg *HistogramAggregation) Map() map[string]interface{} {
 	}
 	if agg.minDocCount != nil {
 		histogramMap["min_doc_count"] = *agg.minDocCount
+	}
+
+	if agg.hardMin != nil || agg.hardMax != nil {
+		bounds := make(map[string]interface{})
+		if agg.hardMin != nil {
+			bounds["min"] = *agg.hardMin
+		}
+		if agg.hardMax != nil {
+			bounds["max"] = *agg.hardMax
+		}
+		histogramMap["hard_bounds"] = bounds
 	}
 
 	outerMap := map[string]interface{}{
