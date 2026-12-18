@@ -29,6 +29,33 @@ func TestHistogramAggs(t *testing.T) {
 			},
 		},
 		{
+			"histogram agg: with hard_bounds",
+			HistogramAgg("hist", "price", 10).HardBounds(0, 100),
+			map[string]interface{}{
+				"histogram": map[string]interface{}{
+					"field":    "price",
+					"interval": 10.0,
+					"hard_bounds": map[string]interface{}{
+						"min": 0.0,
+						"max": 100.0,
+					},
+				},
+			},
+		},
+		{
+			"histogram agg: with only hard_bounds max",
+			HistogramAgg("hist", "price", 10).HardBoundsMax(50),
+			map[string]interface{}{
+				"histogram": map[string]interface{}{
+					"field":    "price",
+					"interval": 10.0,
+					"hard_bounds": map[string]interface{}{
+						"max": 50.0,
+					},
+				},
+			},
+		},
+		{
 			"histogram agg: with sub-aggs",
 			HistogramAgg("hist", "price", 20).
 				Aggs(Avg("avg_price", "price")),
