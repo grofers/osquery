@@ -70,7 +70,7 @@ func TestNestedQuery(t *testing.T) {
 							},
 						},
 					},
-					"name": "nested_comments",
+					"_name": "nested_comments",
 				},
 			},
 		},
