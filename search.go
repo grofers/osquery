@@ -160,7 +160,7 @@ func (req *SearchRequest) Map() map[string]interface{} {
 		m["explain"] = *req.explain
 	}
 	if req.timeout != nil {
-		m["timeout"] = fmt.Sprintf("%.0fs", req.timeout.Seconds())
+		m["timeout"] = formatSearchTimeout(*req.timeout)
 	}
 	if req.highlight != nil {
 		m["highlight"] = req.highlight.Map()
@@ -236,4 +236,19 @@ func Query(q Mappable) *SearchRequest {
 // mostly included to maintain the API provided by osquery in early releases.
 func Aggregate(aggs ...Aggregation) *SearchRequest {
 	return Search().Aggs(aggs...)
+}
+
+// formatSearchTimeout preserves the full duration using the largest exact unit.
+// OpenSearch accepts these integer units, but not fractional time values.
+func formatSearchTimeout(timeout time.Duration) string {
+	switch {
+	case timeout%time.Second == 0:
+		return fmt.Sprintf("%ds", timeout/time.Second)
+	case timeout%time.Millisecond == 0:
+		return fmt.Sprintf("%dms", timeout/time.Millisecond)
+	case timeout%time.Microsecond == 0:
+		return fmt.Sprintf("%dmicros", timeout/time.Microsecond)
+	default:
+		return fmt.Sprintf("%dnanos", timeout)
+	}
 }
